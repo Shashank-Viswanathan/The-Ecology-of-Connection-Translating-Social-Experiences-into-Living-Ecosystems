@@ -1,0 +1,562 @@
+{
+  "point_count": 15,
+  "segment_count": 14,
+  "centroid": {
+    "X": 3.533333333333333,
+    "Y": 3.7333333333333334,
+    "Z": 2.933333333333333
+  },
+  "variance": {
+    "X": 2.1155555555555554,
+    "Y": 2.328888888888889,
+    "Z": 3.662222222222222
+  },
+  "range": {
+    "X": 5,
+    "Y": 5,
+    "Z": 5
+  },
+  "total_path_length": 45.502767762818635,
+  "mean_segment_length": 3.250197697344188,
+  "maximum_segment_length": 5.916079783099616,
+  "mean_turn_angle_degrees": 93.29352543815003,
+  "category_frequencies": {
+    "X": {
+      "Self": 1,
+      "Friend": 4,
+      "Peer": 3,
+      "Group": 2,
+      "Stranger": 2,
+      "Family": 3
+    },
+    "Y": {
+      "Belonging": 1,
+      "Respect": 2,
+      "Trust": 5,
+      "Honesty": 2,
+      "Freedom": 2,
+      "Care": 3
+    },
+    "Z": {
+      "Connection": 5,
+      "Reputation": 2,
+      "Security": 1,
+      "Identity": 3,
+      "Well-being": 3,
+      "Opportunity": 1
+    }
+  },
+  "unique_point_combinations": 13,
+  "repeated_point_combinations": {
+    "3 | 5 | 2": 2,
+    "2 | 6 | 6": 2
+  },
+  "repeated_directed_edges": {
+    "(3, 5, 2)->(2, 6, 6)": 2
+  },
+  "segments": [
+    {
+      "from_index": 1,
+      "to_index": 2,
+      "delta": [
+        2,
+        1,
+        2
+      ],
+      "length": 3.0,
+      "length_normalized": 0.3464101615137754,
+      "direction": [
+        0.6666666666666666,
+        0.3333333333333333,
+        0.6666666666666666
+      ],
+      "axis_changed": {
+        "X": 1,
+        "Y": 1,
+        "Z": 1
+      },
+      "axis_magnitudes": {
+        "X": 2,
+        "Y": 1,
+        "Z": 2
+      },
+      "dominant_axis": "X",
+      "slopes": {
+        "Y_per_X": 0.5,
+        "Z_per_X": 1.0,
+        "Z_per_Y": 2.0
+      }
+    },
+    {
+      "from_index": 2,
+      "to_index": 3,
+      "delta": [
+        1,
+        1,
+        -2
+      ],
+      "length": 2.449489742783178,
+      "length_normalized": 0.28284271247461895,
+      "direction": [
+        0.4082482904638631,
+        0.4082482904638631,
+        -0.8164965809277261
+      ],
+      "axis_changed": {
+        "X": 1,
+        "Y": 1,
+        "Z": 1
+      },
+      "axis_magnitudes": {
+        "X": 1,
+        "Y": 1,
+        "Z": 2
+      },
+      "dominant_axis": "Z",
+      "slopes": {
+        "Y_per_X": 1.0,
+        "Z_per_X": -2.0,
+        "Z_per_Y": -2.0
+      }
+    },
+    {
+      "from_index": 3,
+      "to_index": 4,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "length": 1.0,
+      "length_normalized": 0.11547005383792514,
+      "direction": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "axis_changed": {
+        "X": 1,
+        "Y": 0,
+        "Z": 0
+      },
+      "axis_magnitudes": {
+        "X": 1,
+        "Y": 0,
+        "Z": 0
+      },
+      "dominant_axis": "X",
+      "slopes": {
+        "Y_per_X": 0.0,
+        "Z_per_X": 0.0,
+        "Z_per_Y": null
+      }
+    },
+    {
+      "from_index": 4,
+      "to_index": 5,
+      "delta": [
+        1,
+        -1,
+        2
+      ],
+      "length": 2.449489742783178,
+      "length_normalized": 0.28284271247461895,
+      "direction": [
+        0.4082482904638631,
+        -0.4082482904638631,
+        0.8164965809277261
+      ],
+      "axis_changed": {
+        "X": 1,
+        "Y": 1,
+        "Z": 1
+      },
+      "axis_magnitudes": {
+        "X": 1,
+        "Y": 1,
+        "Z": 2
+      },
+      "dominant_axis": "Z",
+      "slopes": {
+        "Y_per_X": -1.0,
+        "Z_per_X": 2.0,
+        "Z_per_Y": -2.0
+      }
+    },
+    {
+      "from_index": 5,
+      "to_index": 6,
+      "delta": [
+        -2,
+        2,
+        1
+      ],
+      "length": 3.0,
+      "length_normalized": 0.3464101615137754,
+      "direction": [
+        -0.6666666666666666,
+        0.6666666666666666,
+        0.3333333333333333
+      ],
+      "axis_changed": {
+        "X": 1,
+        "Y": 1,
+        "Z": 1
+      },
+      "axis_magnitudes": {
+        "X": 2,
+        "Y": 2,
+        "Z": 1
+      },
+      "dominant_axis": "X",
+      "slopes": {
+        "Y_per_X": -1.0,
+        "Z_per_X": -0.5,
+        "Z_per_Y": 0.5
+      }
+    },
+    {
+      "from_index": 6,
+      "to_index": 7,
+      "delta": [
+        -1,
+        1,
+        -2
+      ],
+      "length": 2.449489742783178,
+      "length_normalized": 0.28284271247461895,
+      "direction": [
+        -0.4082482904638631,
+        0.4082482904638631,
+        -0.8164965809277261
+      ],
+      "axis_changed": {
+        "X": 1,
+        "Y": 1,
+        "Z": 1
+      },
+      "axis_magnitudes": {
+        "X": 1,
+        "Y": 1,
+        "Z": 2
+      },
+      "dominant_axis": "Z",
+      "slopes": {
+        "Y_per_X": -1.0,
+        "Z_per_X": 2.0,
+        "Z_per_Y": -2.0
+      }
+    },
+    {
+      "from_index": 7,
+      "to_index": 8,
+      "delta": [
+        -1,
+        1,
+        4
+      ],
+      "length": 4.242640687119285,
+      "length_normalized": 0.48989794855663554,
+      "direction": [
+        -0.23570226039551587,
+        0.23570226039551587,
+        0.9428090415820635
+      ],
+      "axis_changed": {
+        "X": 1,
+        "Y": 1,
+        "Z": 1
+      },
+      "axis_magnitudes": {
+        "X": 1,
+        "Y": 1,
+        "Z": 4
+      },
+      "dominant_axis": "Z",
+      "slopes": {
+        "Y_per_X": -1.0,
+        "Z_per_X": -4.0,
+        "Z_per_Y": 4.0
+      }
+    },
+    {
+      "from_index": 8,
+      "to_index": 9,
+      "delta": [
+        0,
+        -3,
+        -5
+      ],
+      "length": 5.830951894845301,
+      "length_normalized": 0.6733003292241385,
+      "direction": [
+        0.0,
+        -0.5144957554275265,
+        -0.8574929257125441
+      ],
+      "axis_changed": {
+        "X": 0,
+        "Y": 1,
+        "Z": 1
+      },
+      "axis_magnitudes": {
+        "X": 0,
+        "Y": 3,
+        "Z": 5
+      },
+      "dominant_axis": "Z",
+      "slopes": {
+        "Y_per_X": null,
+        "Z_per_X": null,
+        "Z_per_Y": 1.6666666666666667
+      }
+    },
+    {
+      "from_index": 9,
+      "to_index": 10,
+      "delta": [
+        1,
+        0,
+        1
+      ],
+      "length": 1.4142135623730951,
+      "length_normalized": 0.1632993161855452,
+      "direction": [
+        0.7071067811865475,
+        0.0,
+        0.7071067811865475
+      ],
+      "axis_changed": {
+        "X": 1,
+        "Y": 0,
+        "Z": 1
+      },
+      "axis_magnitudes": {
+        "X": 1,
+        "Y": 0,
+        "Z": 1
+      },
+      "dominant_axis": "X",
+      "slopes": {
+        "Y_per_X": 0.0,
+        "Z_per_X": 1.0,
+        "Z_per_Y": null
+      }
+    },
+    {
+      "from_index": 10,
+      "to_index": 11,
+      "delta": [
+        1,
+        1,
+        3
+      ],
+      "length": 3.3166247903554,
+      "length_normalized": 0.3829708431025352,
+      "direction": [
+        0.30151134457776363,
+        0.30151134457776363,
+        0.9045340337332909
+      ],
+      "axis_changed": {
+        "X": 1,
+        "Y": 1,
+        "Z": 1
+      },
+      "axis_magnitudes": {
+        "X": 1,
+        "Y": 1,
+        "Z": 3
+      },
+      "dominant_axis": "Z",
+      "slopes": {
+        "Y_per_X": 1.0,
+        "Z_per_X": 3.0,
+        "Z_per_Y": 3.0
+      }
+    },
+    {
+      "from_index": 11,
+      "to_index": 12,
+      "delta": [
+        1,
+        2,
+        1
+      ],
+      "length": 2.449489742783178,
+      "length_normalized": 0.28284271247461895,
+      "direction": [
+        0.4082482904638631,
+        0.8164965809277261,
+        0.4082482904638631
+      ],
+      "axis_changed": {
+        "X": 1,
+        "Y": 1,
+        "Z": 1
+      },
+      "axis_magnitudes": {
+        "X": 1,
+        "Y": 2,
+        "Z": 1
+      },
+      "dominant_axis": "Y",
+      "slopes": {
+        "Y_per_X": 2.0,
+        "Z_per_X": 1.0,
+        "Z_per_Y": 0.5
+      }
+    },
+    {
+      "from_index": 12,
+      "to_index": 13,
+      "delta": [
+        1,
+        -3,
+        -5
+      ],
+      "length": 5.916079783099616,
+      "length_normalized": 0.6831300510639732,
+      "direction": [
+        0.1690308509457033,
+        -0.50709255283711,
+        -0.8451542547285166
+      ],
+      "axis_changed": {
+        "X": 1,
+        "Y": 1,
+        "Z": 1
+      },
+      "axis_magnitudes": {
+        "X": 1,
+        "Y": 3,
+        "Z": 5
+      },
+      "dominant_axis": "Z",
+      "slopes": {
+        "Y_per_X": -3.0,
+        "Z_per_X": -5.0,
+        "Z_per_Y": 1.6666666666666667
+      }
+    },
+    {
+      "from_index": 13,
+      "to_index": 14,
+      "delta": [
+        -3,
+        2,
+        1
+      ],
+      "length": 3.7416573867739413,
+      "length_normalized": 0.4320493798938573,
+      "direction": [
+        -0.8017837257372732,
+        0.5345224838248488,
+        0.2672612419124244
+      ],
+      "axis_changed": {
+        "X": 1,
+        "Y": 1,
+        "Z": 1
+      },
+      "axis_magnitudes": {
+        "X": 3,
+        "Y": 2,
+        "Z": 1
+      },
+      "dominant_axis": "X",
+      "slopes": {
+        "Y_per_X": -0.6666666666666666,
+        "Z_per_X": -0.3333333333333333,
+        "Z_per_Y": 0.5
+      }
+    },
+    {
+      "from_index": 14,
+      "to_index": 15,
+      "delta": [
+        -1,
+        1,
+        4
+      ],
+      "length": 4.242640687119285,
+      "length_normalized": 0.48989794855663554,
+      "direction": [
+        -0.23570226039551587,
+        0.23570226039551587,
+        0.9428090415820635
+      ],
+      "axis_changed": {
+        "X": 1,
+        "Y": 1,
+        "Z": 1
+      },
+      "axis_magnitudes": {
+        "X": 1,
+        "Y": 1,
+        "Z": 4
+      },
+      "dominant_axis": "Z",
+      "slopes": {
+        "Y_per_X": -1.0,
+        "Z_per_X": -4.0,
+        "Z_per_Y": 4.0
+      }
+    }
+  ],
+  "turn_angles": [
+    {
+      "point_index": 2,
+      "angle_degrees": 97.82123550649965
+    },
+    {
+      "point_index": 3,
+      "angle_degrees": 65.9051574478893
+    },
+    {
+      "point_index": 4,
+      "angle_degrees": 65.9051574478893
+    },
+    {
+      "point_index": 5,
+      "angle_degrees": 105.79316904826398
+    },
+    {
+      "point_index": 6,
+      "angle_degrees": 74.20683095173604
+    },
+    {
+      "point_index": 7,
+      "angle_degrees": 125.26438968275465
+    },
+    {
+      "point_index": 8,
+      "angle_degrees": 158.39119392033254
+    },
+    {
+      "point_index": 9,
+      "angle_degrees": 127.32526149149595
+    },
+    {
+      "point_index": 10,
+      "angle_degrees": 31.482154105293866
+    },
+    {
+      "point_index": 11,
+      "angle_degrees": 42.39204571477293
+    },
+    {
+      "point_index": 12,
+      "angle_degrees": 133.63529868161066
+    },
+    {
+      "point_index": 13,
+      "angle_degrees": 129.23152048359225
+    },
+    {
+      "point_index": 14,
+      "angle_degrees": 55.46241621381916
+    }
+  ],
+  "encoding_note": "The 1..6 values are nominal category codes arranged at equal intervals for this baseline visualization. Distances, slopes, means, variances, and turns are therefore properties of the chosen encoding, not validated psychological measurements."
+}

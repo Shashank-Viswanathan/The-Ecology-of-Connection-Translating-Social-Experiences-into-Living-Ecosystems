@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>A Living Reflection — Ecosystem Generator</title>
+<style>
+:root{--ink:#eaf1e7;--muted:#aab8a9;--panel:#14251f;--panel2:#1b3028;--line:#345144;--accent:#b5d89b;--gold:#e6c879}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0%,#29463a 0%,#0d1916 62%);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
+header{padding:22px clamp(16px,3vw,40px) 14px;max-width:1600px;margin:auto;display:flex;justify-content:space-between;gap:20px;align-items:end}
+h1{margin:0;font:500 clamp(25px,3vw,38px)/1.08 Georgia,serif;letter-spacing:.01em}header p{margin:7px 0 0;color:var(--muted);max-width:760px}.tag{border:1px solid #51705d;border-radius:99px;color:#d5e7c8;padding:6px 11px;font-size:12px;white-space:nowrap}
+main{max-width:1600px;margin:auto;padding:10px clamp(12px,2vw,28px) 30px;display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:16px}
+.visual-card,.panel{background:linear-gradient(145deg,rgba(26,48,39,.96),rgba(13,28,23,.96));border:1px solid var(--line);border-radius:18px;box-shadow:0 16px 50px rgba(0,0,0,.25)}
+.visual-card{padding:12px;min-width:0}.canvas-wrap{position:relative;border-radius:12px;overflow:hidden;background:#162e25}.canvas-wrap canvas{display:block;width:100%;height:auto;aspect-ratio:1200/760;cursor:crosshair}.overlay-note{position:absolute;left:14px;top:12px;font-size:11px;color:#d8e5d6;background:rgba(9,24,18,.60);padding:5px 9px;border-radius:30px;backdrop-filter:blur(6px)}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 2px 2px}.controls button{border:1px solid #54705e;background:#20392e;color:var(--ink);padding:8px 12px;border-radius:9px;cursor:pointer;font-weight:600}.controls button:hover{background:#2a4939}.controls button.primary{background:#b5d89b;color:#16251a;border-color:#b5d89b}.controls button:disabled{opacity:.45;cursor:not-allowed}.controls label{display:flex;gap:6px;align-items:center;color:var(--muted);font-size:12px;margin-left:auto}.controls input{accent-color:#b5d89b}
+.side{display:flex;flex-direction:column;gap:12px}.panel{padding:15px}.panel h2{margin:0 0 11px;font:500 19px Georgia,serif}.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}.stat{background:rgba(255,255,255,.035);border:1px solid rgba(180,210,180,.12);border-radius:10px;padding:9px}.stat strong{display:block;font-size:20px;font-weight:600;color:#e8f3dd;font-variant-numeric:tabular-nums}.stat span{color:var(--muted);font-size:11px}.meter{margin:10px 0}.meter-head{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;margin-bottom:4px}.bar{height:6px;background:#293d33;border-radius:10px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#6ca98a,#d2d98c);border-radius:10px;width:40%}
+.legend-group{margin:10px 0 0}.legend-group h3{margin:0 0 6px;font-size:11px;text-transform:uppercase;letter-spacing:.11em;color:#9eae9d}.legend-item{display:flex;gap:8px;align-items:center;margin:6px 0;color:#d9e4d7;font-size:12px}.swatch{width:10px;height:10px;border-radius:50%;flex:none;border:1px solid rgba(255,255,255,.3)}.mapping-row{display:flex;justify-content:space-between;gap:12px;margin:6px 0;font-size:12px;color:#dce8d9}.mapping-row span:last-child{color:var(--muted);text-align:right}
+.notice{font-size:11px;color:#b8c4b5;line-height:1.5;border-left:2px solid #8daf85;padding-left:10px;margin-top:8px}.footer{max-width:1600px;margin:0 auto;padding:0 clamp(16px,3vw,40px) 25px;color:#8fa092;font-size:11px}
+.tooltip{position:fixed;display:none;pointer-events:none;z-index:5;background:#0d1b16;border:1px solid #577360;border-radius:10px;padding:9px 11px;box-shadow:0 8px 25px #0008;color:#eef5e9;font-size:12px;max-width:230px}.tooltip b{font-weight:700}.tooltip .small{color:#aab9a8;font-size:11px;margin-top:3px}
+@media(max-width:1000px){main{grid-template-columns:minmax(0,1fr)}.side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.side .panel:first-child{grid-column:1/-1}}
+@media(max-width:620px){header{align-items:start;flex-direction:column}.side{display:flex}.controls label{margin-left:0}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>A Living Reflection</h1><p>A procedural ecosystem generated from a sequence of Person–Value–Consequence points. Explore how the input sequence changes the landscape, organisms, and ecological motifs.</p></div>
+  <div class="tag">P–V–C ecosystem prototype · local-only</div>
+</header>
+<main>
+  <section class="visual-card">
+    <div class="canvas-wrap">
+      <canvas id="world" width="1200" height="760" aria-label="Procedurally generated ecosystem landscape"></canvas>
+      <div class="overlay-note">Generated landscape · hover a glowing point for its P–V–C categories</div>
+    </div>
+    <div class="controls">
+      <button class="primary" id="play">▶ Start ecosystem</button>
+      <button id="step">Step season</button>
+      <button id="reset">Reset</button>
+      <label><input type="checkbox" id="showPath" checked> Show sequence path</label>
+      <label><input type="checkbox" id="showLabels"> Show point numbers</label>
+    </div>
+  </section>
+  <aside class="side">
+    <section class="panel">
+      <h2>Graph summary</h2>
+      <div class="stats">
+        <div class="stat"><strong id="pointCount">—</strong><span>input points</span></div>
+        <div class="stat"><strong id="speciesCount">—</strong><span>person-category motifs</span></div>
+        <div class="stat"><strong id="segmentCount">—</strong><span>connected segments</span></div>
+        <div class="stat"><strong id="uniqueCount">—</strong><span>unique P–V–C combinations</span></div>
+        <div class="stat"><strong id="pathLength">—</strong><span>total path length*</span></div>
+        <div class="stat"><strong id="turnCount">—</strong><span>pronounced turns*</span></div>
+      </div>
+      <div class="notice">*These geometric values use the equal-spaced 1–6 numeric encoding. They describe the chosen model representation, not a person's psychology.</div>
+    </section>
+    <section class="panel">
+      <h2>Living systems</h2>
+      <div class="meter"><div class="meter-head"><span>Water availability</span><b id="waterValue">—</b></div><div class="bar"><i id="waterBar"></i></div></div>
+      <div class="meter"><div class="meter-head"><span>Soil nutrients</span><b id="nutrientValue">—</b></div><div class="bar"><i id="nutrientBar"></i></div></div>
+      <div class="meter"><div class="meter-head"><span>Plant biomass</span><b id="plantValue">—</b></div><div class="bar"><i id="plantBar"></i></div></div>
+      <div class="meter"><div class="meter-head"><span>Consumer population</span><b id="animalValue">—</b></div><div class="bar"><i id="animalBar"></i></div></div>
+      <div class="notice">A simplified, illustrative agent-based cycle: producers grow, fungi recycle nutrients, and consumers share limited food. It is not a calibrated ecological forecast.</div>
+    </section>
+    <section class="panel">
+      <h2>Ecological legend</h2>
+      <div class="legend-group"><h3>Person → organisms</h3><div id="speciesLegend"></div></div>
+      <div class="legend-group"><h3>Value → environment</h3><div id="valueLegend"></div></div>
+      <div class="legend-group"><h3>Consequence → landscape feature</h3><div id="consequenceLegend"></div></div>
+    </section>
+    <section class="panel">
+      <h2>Current season</h2>
+      <div class="mapping-row"><span>Season</span><span id="season">0</span></div>
+      <div class="mapping-row"><span>Fungal / root network</span><span id="networkState">—</span></div>
+      <div class="mapping-row"><span>Flowering activity</span><span id="flowerState">—</span></div>
+      <div class="mapping-row"><span>Large transition events</span><span id="eventCount">—</span></div>
+      <div class="notice">The landscape is a symbolic translation. Its meanings are optional and user-interpreted; it does not label a person or their answers as healthy, unhealthy, good, or bad.</div>
+    </section>
+  </aside>
+</main>
+<div class="footer">All processing occurs in this browser after the local program generates this file. No answers or point data are uploaded by this prototype.</div>
+<div class="tooltip" id="tooltip"></div>
+<script>
+const DATA = {"seed":3508417841,"points":[{"index":1,"xyz":[1,1,1],"screen":{"x":600,"y":350.0},"person":"Self","value":"Belonging","consequence":"Connection"},{"index":2,"xyz":[3,2,3],"screen":{"x":666,"y":353.0},"person":"Friend","value":"Respect","consequence":"Reputation"},{"index":3,"xyz":[4,3,1],"screen":{"x":666,"y":495.0},"person":"Peer","value":"Trust","consequence":"Connection"},{"index":4,"xyz":[5,3,1],"screen":{"x":732,"y":524.0},"person":"Group","value":"Trust","consequence":"Connection"},{"index":5,"xyz":[6,2,3],"screen":{"x":864,"y":440.0},"person":"Stranger","value":"Respect","consequence":"Reputation"},{"index":6,"xyz":[4,4,4],"screen":{"x":600,"y":398.0},"person":"Peer","value":"Honesty","consequence":"Security"},{"index":7,"xyz":[3,5,2],"screen":{"x":468,"y":482.0},"person":"Friend","value":"Freedom","consequence":"Identity"},{"index":8,"xyz":[2,6,6],"screen":{"x":336,"y":314.0},"person":"Family","value":"Care","consequence":"Well-being"},{"index":9,"xyz":[2,3,1],"screen":{"x":534,"y":437.0},"person":"Family","value":"Trust","consequence":"Connection"},{"index":10,"xyz":[3,3,2],"screen":{"x":600,"y":424.0},"person":"Friend","value":"Trust","consequence":"Identity"},{"index":11,"xyz":[4,4,5],"screen":{"x":600,"y":356.0},"person":"Peer","value":"Honesty","consequence":"Opportunity"},{"index":12,"xyz":[5,6,6],"screen":{"x":534,"y":401.0},"person":"Group","value":"Care","consequence":"Well-being"},{"index":13,"xyz":[6,3,1],"screen":{"x":798,"y":553.0},"person":"Stranger","value":"Trust","consequence":"Connection"},{"index":14,"xyz":[3,5,2],"screen":{"x":465.64041959014935,"y":484.16156894163686},"person":"Friend","value":"Freedom","consequence":"Identity"},{"index":15,"xyz":[2,6,6],"screen":{"x":333.64041959014935,"y":316.16156894163686},"person":"Family","value":"Care","consequence":"Well-being"}],"segments":[{"from_index":1,"to_index":2,"delta":[2,1,2],"length":3.0,"length_normalized":0.3464101615137754,"direction":[0.6666666666666666,0.3333333333333333,0.6666666666666666],"axis_changed":{"X":1,"Y":1,"Z":1},"axis_magnitudes":{"X":2,"Y":1,"Z":2},"dominant_axis":"X","slopes":{"Y_per_X":0.5,"Z_per_X":1.0,"Z_per_Y":2.0},"from":{"x":600,"y":350.0},"to":{"x":666,"y":353.0}},{"from_index":2,"to_index":3,"delta":[1,1,-2],"length":2.449489742783178,"length_normalized":0.28284271247461895,"direction":[0.4082482904638631,0.4082482904638631,-0.8164965809277261],"axis_changed":{"X":1,"Y":1,"Z":1},"axis_magnitudes":{"X":1,"Y":1,"Z":2},"dominant_axis":"Z","slopes":{"Y_per_X":1.0,"Z_per_X":-2.0,"Z_per_Y":-2.0},"from":{"x":666,"y":353.0},"to":{"x":666,"y":495.0}},{"from_index":3,"to_index":4,"delta":[1,0,0],"length":1.0,"length_normalized":0.11547005383792514,"direction":[1.0,0.0,0.0],"axis_changed":{"X":1,"Y":0,"Z":0},"axis_magnitudes":{"X":1,"Y":0,"Z":0},"dominant_axis":"X","slopes":{"Y_per_X":0.0,"Z_per_X":0.0,"Z_per_Y":null},"from":{"x":666,"y":495.0},"to":{"x":732,"y":524.0}},{"from_index":4,"to_index":5,"delta":[1,-1,2],"length":2.449489742783178,"length_normalized":0.28284271247461895,"direction":[0.4082482904638631,-0.4082482904638631,0.8164965809277261],"axis_changed":{"X":1,"Y":1,"Z":1},"axis_magnitudes":{"X":1,"Y":1,"Z":2},"dominant_axis":"Z","slopes":{"Y_per_X":-1.0,"Z_per_X":2.0,"Z_per_Y":-2.0},"from":{"x":732,"y":524.0},"to":{"x":864,"y":440.0}},{"from_index":5,"to_index":6,"delta":[-2,2,1],"length":3.0,"length_normalized":0.3464101615137754,"direction":[-0.6666666666666666,0.6666666666666666,0.3333333333333333],"axis_changed":{"X":1,"Y":1,"Z":1},"axis_magnitudes":{"X":2,"Y":2,"Z":1},"dominant_axis":"X","slopes":{"Y_per_X":-1.0,"Z_per_X":-0.5,"Z_per_Y":0.5},"from":{"x":864,"y":440.0},"to":{"x":600,"y":398.0}},{"from_index":6,"to_index":7,"delta":[-1,1,-2],"length":2.449489742783178,"length_normalized":0.28284271247461895,"direction":[-0.4082482904638631,0.4082482904638631,-0.8164965809277261],"axis_changed":{"X":1,"Y":1,"Z":1},"axis_magnitudes":{"X":1,"Y":1,"Z":2},"dominant_axis":"Z","slopes":{"Y_per_X":-1.0,"Z_per_X":2.0,"Z_per_Y":-2.0},"from":{"x":600,"y":398.0},"to":{"x":468,"y":482.0}},{"from_index":7,"to_index":8,"delta":[-1,1,4],"length":4.242640687119285,"length_normalized":0.48989794855663554,"direction":[-0.23570226039551587,0.23570226039551587,0.9428090415820635],"axis_changed":{"X":1,"Y":1,"Z":1},"axis_magnitudes":{"X":1,"Y":1,"Z":4},"dominant_axis":"Z","slopes":{"Y_per_X":-1.0,"Z_per_X":-4.0,"Z_per_Y":4.0},"from":{"x":468,"y":482.0},"to":{"x":336,"y":314.0}},{"from_index":8,"to_index":9,"delta":[0,-3,-5],"length":5.830951894845301,"length_normalized":0.6733003292241385,"direction":[0.0,-0.5144957554275265,-0.8574929257125441],"axis_changed":{"X":0,"Y":1,"Z":1},"axis_magnitudes":{"X":0,"Y":3,"Z":5},"dominant_axis":"Z","slopes":{"Y_per_X":null,"Z_per_X":null,"Z_per_Y":1.6666666666666667},"from":{"x":336,"y":314.0},"to":{"x":534,"y":437.0}},{"from_index":9,"to_index":10,"delta":[1,0,1],"length":1.4142135623730951,"length_normalized":0.1632993161855452,"direction":[0.7071067811865475,0.0,0.7071067811865475],"axis_changed":{"X":1,"Y":0,"Z":1},"axis_magnitudes":{"X":1,"Y":0,"Z":1},"dominant_axis":"X","slopes":{"Y_per_X":0.0,"Z_per_X":1.0,"Z_per_Y":null},"from":{"x":534,"y":437.0},"to":{"x":600,"y":424.0}},{"from_index":10,"to_index":11,"delta":[1,1,3],"length":3.3166247903554,"length_normalized":0.3829708431025352,"direction":[0.30151134457776363,0.30151134457776363,0.9045340337332909],"axis_changed":{"X":1,"Y":1,"Z":1},"axis_magnitudes":{"X":1,"Y":1,"Z":3},"dominant_axis":"Z","slopes":{"Y_per_X":1.0,"Z_per_X":3.0,"Z_per_Y":3.0},"from":{"x":600,"y":424.0},"to":{"x":600,"y":356.0}},{"from_index":11,"to_index":12,"delta":[1,2,1],"length":2.449489742783178,"length_normalized":0.28284271247461895,"direction":[0.4082482904638631,0.8164965809277261,0.4082482904638631],"axis_changed":{"X":1,"Y":1,"Z":1},"axis_magnitudes":{"X":1,"Y":2,"Z":1},"dominant_axis":"Y","slopes":{"Y_per_X":2.0,"Z_per_X":1.0,"Z_per_Y":0.5},"from":{"x":600,"y":356.0},"to":{"x":534,"y":401.0}},{"from_index":12,"to_index":13,"delta":[1,-3,-5],"length":5.916079783099616,"length_normalized":0.6831300510639732,"direction":[0.1690308509457033,-0.50709255283711,-0.8451542547285166],"axis_changed":{"X":1,"Y":1,"Z":1},"axis_magnitudes":{"X":1,"Y":3,"Z":5},"dominant_axis":"Z","slopes":{"Y_per_X":-3.0,"Z_per_X":-5.0,"Z_per_Y":1.6666666666666667},"from":{"x":534,"y":401.0},"to":{"x":798,"y":553.0}},{"from_index":13,"to_index":14,"delta":[-3,2,1],"length":3.7416573867739413,"length_normalized":0.4320493798938573,"direction":[-0.8017837257372732,0.5345224838248488,0.2672612419124244],"axis_changed":{"X":1,"Y":1,"Z":1},"axis_magnitudes":{"X":3,"Y":2,"Z":1},"dominant_axis":"X","slopes":{"Y_per_X":-0.6666666666666666,"Z_per_X":-0.3333333333333333,"Z_per_Y":0.5},"from":{"x":798,"y":553.0},"to":{"x":465.64041959014935,"y":484.16156894163686}},{"from_index":14,"to_index":15,"delta":[-1,1,4],"length":4.242640687119285,"length_normalized":0.48989794855663554,"direction":[-0.23570226039551587,0.23570226039551587,0.9428090415820635],"axis_changed":{"X":1,"Y":1,"Z":1},"axis_magnitudes":{"X":1,"Y":1,"Z":4},"dominant_axis":"Z","slopes":{"Y_per_X":-1.0,"Z_per_X":-4.0,"Z_per_Y":4.0},"from":{"x":465.64041959014935,"y":484.16156894163686},"to":{"x":333.64041959014935,"y":316.16156894163686}}],"turns":[{"index":2,"angle_degrees":97.82123550649965,"position":{"x":666,"y":353.0}},{"index":5,"angle_degrees":105.79316904826398,"position":{"x":864,"y":440.0}},{"index":7,"angle_degrees":125.26438968275465,"position":{"x":468,"y":482.0}},{"index":8,"angle_degrees":158.39119392033254,"position":{"x":336,"y":314.0}},{"index":9,"angle_degrees":127.32526149149595,"position":{"x":534,"y":437.0}},{"index":12,"angle_degrees":133.63529868161066,"position":{"x":534,"y":401.0}},{"index":13,"angle_degrees":129.23152048359225,"position":{"x":798,"y":553.0}}],"metrics":{"point_count":15,"segment_count":14,"centroid":{"X":3.533333333333333,"Y":3.7333333333333334,"Z":2.933333333333333},"variance":{"X":2.1155555555555554,"Y":2.328888888888889,"Z":3.662222222222222},"range":{"X":5,"Y":5,"Z":5},"total_path_length":45.502767762818635,"mean_segment_length":3.250197697344188,"maximum_segment_length":5.916079783099616,"mean_turn_angle_degrees":93.29352543815003,"category_frequencies":{"X":{"Self":1,"Friend":4,"Peer":3,"Group":2,"Stranger":2,"Family":3},"Y":{"Belonging":1,"Respect":2,"Trust":5,"Honesty":2,"Freedom":2,"Care":3},"Z":{"Connection":5,"Reputation":2,"Security":1,"Identity":3,"Well-being":3,"Opportunity":1}},"unique_point_combinations":13,"repeated_point_combinations":{"3 | 5 | 2":2,"2 | 6 | 6":2},"repeated_directed_edges":{"(3, 5, 2)->(2, 6, 6)":2},"segments":[{"from_index":1,"to_index":2,"delta":[2,1,2],"length":3.0,"length_normalized":0.3464101615137754,"direction":[0.6666666666666666,0.3333333333333333,0.6666666666666666],"axis_changed":{"X":1,"Y":1,"Z":1},"axis_magnitudes":{"X":2,"Y":1,"Z":2},"dominant_axis":"X","slopes":{"Y_per_X":0.5,"Z_per_X":1.0,"Z_per_Y":2.0}},{"from_index":2,"to_index":3,"delta":[1,1,-2],"length":2.449489742783178,"length_normalized":0.28284271247461895,"direction":[0.4082482904638631,0.4082482904638631,-0.8164965809277261],"axis_changed":{"X":1,"Y":1,"Z":1},"axis_magnitudes":{"X":1,"Y":1,"Z":2},"dominant_axis":"Z","slopes":{"Y_per_X":1.0,"Z_per_X":-2.0,"Z_per_Y":-2.0}},{"from_index":3,"to_index":4,"delta":[1,0,0],"length":1.0,"length_normalized":0.11547005383792514,"direction":[1.0,0.0,0.0],"axis_changed":{"X":1,"Y":0,"Z":0},"axis_magnitudes":{"X":1,"Y":0,"Z":0},"dominant_axis":"X","slopes":{"Y_per_X":0.0,"Z_per_X":0.0,"Z_per_Y":null}},{"from_index":4,"to_index":5,"delta":[1,-1,2],"length":2.449489742783178,"length_normalized":0.28284271247461895,"direction":[0.4082482904638631,-0.4082482904638631,0.8164965809277261],"axis_changed":{"X":1,"Y":1,"Z":1},"axis_magnitudes":{"X":1,"Y":1,"Z":2},"dominant_axis":"Z","slopes":{"Y_per_X":-1.0,"Z_per_X":2.0,"Z_per_Y":-2.0}},{"from_index":5,"to_index":6,"delta":[-2,2,1],"length":3.0,"length_normalized":0.3464101615137754,"direction":[-0.6666666666666666,0.6666666666666666,0.3333333333333333],"axis_changed":{"X":1,"Y":1,"Z":1},"axis_magnitudes":{"X":2,"Y":2,"Z":1},"dominant_axis":"X","slopes":{"Y_per_X":-1.0,"Z_per_X":-0.5,"Z_per_Y":0.5}},{"from_index":6,"to_index":7,"delta":[-1,1,-2],"length":2.449489742783178,"length_normalized":0.28284271247461895,"direction":[-0.4082482904638631,0.4082482904638631,-0.8164965809277261],"axis_changed":{"X":1,"Y":1,"Z":1},"axis_magnitudes":{"X":1,"Y":1,"Z":2},"dominant_axis":"Z","slopes":{"Y_per_X":-1.0,"Z_per_X":2.0,"Z_per_Y":-2.0}},{"from_index":7,"to_index":8,"delta":[-1,1,4],"length":4.242640687119285,"length_normalized":0.48989794855663554,"direction":[-0.23570226039551587,0.23570226039551587,0.9428090415820635],"axis_changed":{"X":1,"Y":1,"Z":1},"axis_magnitudes":{"X":1,"Y":1,"Z":4},"dominant_axis":"Z","slopes":{"Y_per_X":-1.0,"Z_per_X":-4.0,"Z_per_Y":4.0}},{"from_index":8,"to_index":9,"delta":[0,-3,-5],"length":5.830951894845301,"length_normalized":0.6733003292241385,"direction":[0.0,-0.5144957554275265,-0.8574929257125441],"axis_changed":{"X":0,"Y":1,"Z":1},"axis_magnitudes":{"X":0,"Y":3,"Z":5},"dominant_axis":"Z","slopes":{"Y_per_X":null,"Z_per_X":null,"Z_per_Y":1.6666666666666667}},{"from_index":9,"to_index":10,"delta":[1,0,1],"length":1.4142135623730951,"length_normalized":0.1632993161855452,"direction":[0.7071067811865475,0.0,0.7071067811865475],"axis_changed":{"X":1,"Y":0,"Z":1},"axis_magnitudes":{"X":1,"Y":0,"Z":1},"dominant_axis":"X","slopes":{"Y_per_X":0.0,"Z_per_X":1.0,"Z_per_Y":null}},{"from_index":10,"to_index":11,"delta":[1,1,3],"length":3.3166247903554,"length_normalized":0.3829708431025352,"direction":[0.30151134457776363,0.30151134457776363,0.9045340337332909],"axis_changed":{"X":1,"Y":1,"Z":1},"axis_magnitudes":{"X":1,"Y":1,"Z":3},"dominant_axis":"Z","slopes":{"Y_per_X":1.0,"Z_per_X":3.0,"Z_per_Y":3.0}},{"from_index":11,"to_index":12,"delta":[1,2,1],"length":2.449489742783178,"length_normalized":0.28284271247461895,"direction":[0.4082482904638631,0.8164965809277261,0.4082482904638631],"axis_changed":{"X":1,"Y":1,"Z":1},"axis_magnitudes":{"X":1,"Y":2,"Z":1},"dominant_axis":"Y","slopes":{"Y_per_X":2.0,"Z_per_X":1.0,"Z_per_Y":0.5}},{"from_index":12,"to_index":13,"delta":[1,-3,-5],"length":5.916079783099616,"length_normalized":0.6831300510639732,"direction":[0.1690308509457033,-0.50709255283711,-0.8451542547285166],"axis_changed":{"X":1,"Y":1,"Z":1},"axis_magnitudes":{"X":1,"Y":3,"Z":5},"dominant_axis":"Z","slopes":{"Y_per_X":-3.0,"Z_per_X":-5.0,"Z_per_Y":1.6666666666666667}},{"from_index":13,"to_index":14,"delta":[-3,2,1],"length":3.7416573867739413,"length_normalized":0.4320493798938573,"direction":[-0.8017837257372732,0.5345224838248488,0.2672612419124244],"axis_changed":{"X":1,"Y":1,"Z":1},"axis_magnitudes":{"X":3,"Y":2,"Z":1},"dominant_axis":"X","slopes":{"Y_per_X":-0.6666666666666666,"Z_per_X":-0.3333333333333333,"Z_per_Y":0.5}},{"from_index":14,"to_index":15,"delta":[-1,1,4],"length":4.242640687119285,"length_normalized":0.48989794855663554,"direction":[-0.23570226039551587,0.23570226039551587,0.9428090415820635],"axis_changed":{"X":1,"Y":1,"Z":1},"axis_magnitudes":{"X":1,"Y":1,"Z":4},"dominant_axis":"Z","slopes":{"Y_per_X":-1.0,"Z_per_X":-4.0,"Z_per_Y":4.0}}],"turn_angles":[{"point_index":2,"angle_degrees":97.82123550649965},{"point_index":3,"angle_degrees":65.9051574478893},{"point_index":4,"angle_degrees":65.9051574478893},{"point_index":5,"angle_degrees":105.79316904826398},{"point_index":6,"angle_degrees":74.20683095173604},{"point_index":7,"angle_degrees":125.26438968275465},{"point_index":8,"angle_degrees":158.39119392033254},{"point_index":9,"angle_degrees":127.32526149149595},{"point_index":10,"angle_degrees":31.482154105293866},{"point_index":11,"angle_degrees":42.39204571477293},{"point_index":12,"angle_degrees":133.63529868161066},{"point_index":13,"angle_degrees":129.23152048359225},{"point_index":14,"angle_degrees":55.46241621381916}],"encoding_note":"The 1..6 values are nominal category codes arranged at equal intervals for this baseline visualization. Distances, slopes, means, variances, and turns are therefore properties of the chosen encoding, not validated psychological measurements."},"species":[{"name":"Self","count":1,"x":600.0,"y":350.0},{"name":"Family","count":3,"x":401.21347319671645,"y":355.72052298054564},{"name":"Friend","count":4,"x":549.9101048975374,"y":435.79039223540923},{"name":"Peer","count":3,"x":622.0,"y":416.3333333333333},{"name":"Group","count":2,"x":633.0,"y":462.5},{"name":"Stranger","count":2,"x":831.0,"y":496.5}],"value_patches":[{"name":"Belonging","count":1,"x":600.0,"y":350.0},{"name":"Respect","count":2,"x":765.0,"y":396.5},{"name":"Trust","count":5,"x":666.0,"y":486.6},{"name":"Honesty","count":2,"x":600.0,"y":377.0},{"name":"Freedom","count":2,"x":466.8202097950747,"y":483.08078447081846},{"name":"Care","count":3,"x":401.21347319671645,"y":343.72052298054564}],"consequence_patches":[{"name":"Connection","count":5,"x":666.0,"y":471.8},{"name":"Identity","count":3,"x":511.21347319671645,"y":463.3871896472123},{"name":"Reputation","count":2,"x":765.0,"y":396.5},{"name":"Security","count":1,"x":600.0,"y":398.0},{"name":"Opportunity","count":1,"x":600.0,"y":356.0},{"name":"Well-being","count":3,"x":401.21347319671645,"y":343.72052298054564}],"counts":{"person":{"Self":1,"Friend":4,"Peer":3,"Group":2,"Stranger":2,"Family":3},"value":{"Belonging":1,"Respect":2,"Trust":5,"Honesty":2,"Freedom":2,"Care":3},"consequence":{"Connection":5,"Reputation":2,"Security":1,"Identity":3,"Well-being":3,"Opportunity":1}},"environment":{"water_theme":0.312,"nutrient_theme":0.44399999999999995,"root_theme":0.7546666666666666,"flower_theme":0.32533333333333336,"pollinator_theme":0.32533333333333336,"long_event_count":2,"high_turn_count":7},"mapping":{"person":{"Self":{"organism":"Lone oak","kind":"oak","note":"A solitary tree motif"},"Family":{"organism":"Wolf pack","kind":"wolves","note":"A small group motif"},"Friend":{"organism":"Deer herd","kind":"deer","note":"A companion herd motif"},"Peer":{"organism":"School of fish","kind":"fish","note":"A coordinated-school motif"},"Group":{"organism":"Bee / ant colony","kind":"hive","note":"A colony motif"},"Stranger":{"organism":"Migratory butterfly","kind":"butterfly","note":"A visiting / migratory motif"}},"value":{"Belonging":{"feature":"Connected root network","kind":"roots","color":"#e6c879"},"Respect":{"feature":"Tall canopy and shade","kind":"canopy","color":"#8dbf80"},"Trust":{"feature":"Symbiotic mushroom network","kind":"fungi","color":"#c9a5e8"},"Honesty":{"feature":"Clear water and stones","kind":"water","color":"#75cfe0"},"Freedom":{"feature":"Open clearing and moving leaves","kind":"clearing","color":"#e9da94"},"Care":{"feature":"Spring water and flowers","kind":"flowers","color":"#e7a5b7"}},"consequence":{"Connection":{"feature":"Vines and bridges","kind":"vines"},"Identity":{"feature":"Distinctive organism markings","kind":"markings"},"Reputation":{"feature":"Visibility and camouflage","kind":"visibility"},"Security":{"feature":"Stable ground and stone barriers","kind":"stones"},"Opportunity":{"feature":"New shoots and emerging life","kind":"sprouts"},"Well-being":{"feature":"Local growth-rate variation","kind":"growth"}}}};
+const W=1200,H=760,canvas=document.getElementById('world'),ctx=canvas.getContext('2d');
+const $=id=>document.getElementById(id);
+const personNames=['Self','Family','Friend','Peer','Group','Stranger'];
+const valueNames=['Belonging','Respect','Trust','Honesty','Freedom','Care'];
+const consequenceNames=['Connection','Identity','Reputation','Security','Opportunity','Well-being'];
+const valueColors=['#e6c879','#8dbf80','#c9a5e8','#75cfe0','#e9da94','#e7a5b7'];
+const state={season:0,playing:false,water:0,nutrients:0,plants:0,animals:0,flowers:0,hover:null,lastTick:0};
+const env=DATA.environment;
+const seedBase=DATA.seed>>>0;
+function seeded(seed){let a=seed>>>0;return()=>{a+=0x6D2B79F5;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;}}
+const rand=seeded(seedBase);
+const backdrop=[];for(let i=0;i<280;i++)backdrop.push({x:rand()*W,y:rand()*H,r:1+rand()*4,a:.04+rand()*.12,phase:rand()*6.28});
+const floaters=[];for(let i=0;i<36;i++)floaters.push({x:rand()*W,y:rand()*H,phase:rand()*6.28,size:2+rand()*4});
+function clamp(v,a=0,b=1){return Math.max(a,Math.min(b,v));}
+function rounded(v){return Number(v).toFixed(2)}
+function updateStats(){
+  const m=DATA.metrics;
+  $('pointCount').textContent=m.point_count;$('segmentCount').textContent=m.segment_count;
+  $('uniqueCount').textContent=m.unique_point_combinations;$('speciesCount').textContent=DATA.species.length;
+  $('pathLength').textContent=rounded(m.total_path_length);$('turnCount').textContent=DATA.turns.length;
+  $('eventCount').textContent=env.long_event_count;
+  const makeLegend=(target,items,kind)=>{
+    $(target).innerHTML=items.map(item=>{
+      const index=(kind==='person'?personNames:kind==='value'?valueNames:consequenceNames).indexOf(item.name);
+      const color=kind==='value'?valueColors[index]:(kind==='person'?['#9bc187','#c8ac91','#d9bd88','#8fc9d0','#d8bf78','#d7a5c4'][index]:['#76c9b8','#bdabdf','#e0c778','#99b8a2','#e3a96f','#d9a4b7'][index]);
+      const label=kind==='person'?DATA.mapping.person[item.name].organism:kind==='value'?DATA.mapping.value[item.name].feature:DATA.mapping.consequence[item.name].feature;
+      return `<div class="legend-item"><i class="swatch" style="background:${color}"></i><span>${item.name}</span><span style="margin-left:auto;color:#99aa99">${item.count} · ${label}</span></div>`;
+    }).join('');
+  };
+  makeLegend('speciesLegend',DATA.species,'person');makeLegend('valueLegend',DATA.value_patches,'value');makeLegend('consequenceLegend',DATA.consequence_patches,'consequence');
+}
+function resetSimulation(){
+  state.season=0;
+  const f=(obj,key)=>((obj&&obj[key])||0)/DATA.points.length;
+  state.water=clamp(.34+.34*(f(DATA.counts.value,'Honesty')+f(DATA.counts.consequence,'Security')));
+  state.nutrients=clamp(.35+.30*(f(DATA.counts.value,'Trust')+f(DATA.counts.value,'Care')));
+  state.plants=clamp(.34+.25*(f(DATA.counts.consequence,'Opportunity')+f(DATA.counts.consequence,'Well-being')+f(DATA.counts.value,'Care')));
+  state.animals=clamp(.22+.42*(DATA.species.length/6));
+  state.flowers=clamp(.2+.5*env.flower_theme);
+  updateMeters();draw();
+}
+function updateMeters(){
+  const values=[['water',state.water],['nutrient',state.nutrients],['plant',state.plants],['animal',state.animals]];
+  for(const [name,val] of values){$(name+'Value').textContent=Math.round(val*100)+'%';$(name+'Bar').style.width=(val*100)+'%';}
+  $('season').textContent=state.season;
+  $('networkState').textContent=state.nutrients>.68?'expansive':state.nutrients>.38?'developing':'sparse';
+  $('flowerState').textContent=state.flowers>.67?'abundant':state.flowers>.34?'seasonal':'limited';
+}
+function stepSeason(render=true){
+  // Stylized feedback rules, intentionally simple and fully inspectable.
+  const pollination=env.pollinator_theme;
+  const photosynthesis=.025*state.water+.012*state.nutrients;
+  const consumerDemand=.018*state.animals;
+  state.plants=clamp(state.plants+photosynthesis+(.012*env.flower_theme)-consumerDemand,.08,.98);
+  const litter=.012*state.plants;
+  const fungalRecycling=.010*env.root_theme+.008*state.nutrients;
+  state.nutrients=clamp(state.nutrients+litter+fungalRecycling-.013*state.plants,.08,.98);
+  state.water=clamp(state.water+.003*env.water_theme-.004*(.35+state.plants*.35),.08,.98);
+  state.flowers=clamp(state.flowers+.018*state.water*pollination+.012*state.nutrients-.009*state.animals,.04,.98);
+  const foodAvailability=clamp(state.plants*.72+state.flowers*.18);
+  state.animals=clamp(state.animals+.014*foodAvailability-.010*state.animals-.006*Math.max(0,state.animals-foodAvailability),.08,.95);
+  state.season++;updateMeters();if(render)draw();
+}
+function path(ctx,pts){if(!pts.length)return;ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i].x,pts[i].y);}
+function drawBackground(t){
+  const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#203f34');g.addColorStop(.47,'#254a3b');g.addColorStop(1,'#152d25');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  // Distant, softly layered hills.
+  for(let layer=0;layer<4;layer++){
+    ctx.beginPath();const y=220+layer*95;ctx.moveTo(0,H);ctx.lineTo(0,y);
+    for(let x=0;x<=W;x+=35){const yy=y+Math.sin(x*.006+layer*1.7)*24+Math.sin(x*.014+layer)*10;ctx.lineTo(x,yy);}ctx.lineTo(W,H);ctx.closePath();
+    ctx.fillStyle=['#315844','#2a513e','#244835','#1d3c31'][layer];ctx.globalAlpha=.58;ctx.fill();ctx.globalAlpha=1;
+  }
+  // Soft habitat clearings.
+  const clearings=DATA.value_patches;
+  for(let i=0;i<clearings.length;i++){
+    const p=clearings[i],idx=valueNames.indexOf(p.name),r=70+Math.min(75,p.count*2.5);
+    const glow=ctx.createRadialGradient(p.x,p.y,2,p.x,p.y,r);
+    glow.addColorStop(0,valueColors[idx]+'30');glow.addColorStop(1,valueColors[idx]+'00');ctx.fillStyle=glow;ctx.beginPath();ctx.arc(p.x,p.y,r,0,Math.PI*2);ctx.fill();
+  }
+  // Ground texture flecks are seeded by the input sequence.
+  for(const f of backdrop){ctx.globalAlpha=f.a;ctx.fillStyle='#d5e0b6';ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;
+  // Faint edge vignette.
+  const vg=ctx.createRadialGradient(W/2,H/2,140,W/2,H/2,760);vg.addColorStop(0,'#00000000');vg.addColorStop(1,'#07140f99');ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
+}
+function drawRoots(x,y,scale,color='#c4b77b',alpha=.55){
+  ctx.save();ctx.translate(x,y);ctx.strokeStyle=color;ctx.globalAlpha=alpha;ctx.lineWidth=2;
+  for(let i=0;i<7;i++){const a=i*Math.PI*2/7;ctx.beginPath();ctx.moveTo(0,0);ctx.bezierCurveTo(Math.cos(a)*scale*.25,Math.sin(a)*scale*.25,Math.cos(a+.4)*scale*.65,Math.sin(a+.4)*scale*.65,Math.cos(a)*scale,Math.sin(a)*scale);ctx.stroke();}
+  ctx.restore();ctx.globalAlpha=1;
+}
+function drawMushrooms(x,y,s){
+  ctx.save();ctx.translate(x,y);for(let i=0;i<3;i++){const dx=(i-1)*s*.42,ht=s*(.48+(i%2)*.18);ctx.strokeStyle='#e9e0d2';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(dx,0);ctx.lineTo(dx,-ht*.55);ctx.stroke();ctx.fillStyle=['#c9a5e8','#d1b4e4','#ad8cc9'][i];ctx.beginPath();ctx.ellipse(dx,-ht*.62,s*.22,s*.12,0,Math.PI,Math.PI*2);ctx.fill();}
+  ctx.restore();
+}
+function drawFlower(x,y,s,color='#e7a5b7'){
+  ctx.save();ctx.translate(x,y);ctx.strokeStyle='#7fb27c';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,8);ctx.quadraticCurveTo(-2,0,0,-s*.45);ctx.stroke();
+  ctx.fillStyle=color;for(let k=0;k<5;k++){const a=k*2*Math.PI/5;ctx.beginPath();ctx.ellipse(Math.cos(a)*s*.16,-s*.48+Math.sin(a)*s*.16,s*.12,s*.2,a,0,Math.PI*2);ctx.fill();}ctx.fillStyle='#e8d78b';ctx.beginPath();ctx.arc(0,-s*.48,s*.09,0,Math.PI*2);ctx.fill();ctx.restore();
+}
+function drawOak(x,y,s,glow=true){
+  ctx.save();ctx.translate(x,y);if(glow){ctx.shadowColor='#b4d98e';ctx.shadowBlur=12;}
+  ctx.fillStyle='#73503a';ctx.beginPath();ctx.moveTo(-s*.07,0);ctx.lineTo(-s*.03,-s*.55);ctx.lineTo(s*.06,-s*.58);ctx.lineTo(s*.10,0);ctx.closePath();ctx.fill();ctx.shadowBlur=0;
+  for(const [dx,dy,r] of [[0,-s*.72,s*.29],[-s*.2,-s*.60,s*.22],[s*.2,-s*.62,s*.23],[0,-s*.9,s*.2]]){ctx.fillStyle=['#6f9b69','#83ae73','#739e70','#9abb7b'][Math.floor((dx+s)*10)%4];ctx.beginPath();ctx.arc(dx,dy,r,0,Math.PI*2);ctx.fill();}
+  ctx.restore();
+}
+function drawWolf(x,y,s,offset=0){ctx.save();ctx.translate(x+offset,y);ctx.fillStyle='#b3b6a4';ctx.beginPath();ctx.ellipse(0,0,s*.42,s*.22,-.12,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(s*.30,-s*.10,s*.16,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.moveTo(s*.22,-s*.20);ctx.lineTo(s*.20,-s*.43);ctx.lineTo(s*.36,-s*.25);ctx.fill();ctx.beginPath();ctx.moveTo(s*.38,-s*.20);ctx.lineTo(s*.46,-s*.39);ctx.lineTo(s*.48,-s*.14);ctx.fill();ctx.strokeStyle='#6c6f60';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-s*.2,s*.13);ctx.lineTo(-s*.24,s*.32);ctx.moveTo(s*.13,s*.13);ctx.lineTo(s*.16,s*.32);ctx.stroke();ctx.restore();}
+function drawDeer(x,y,s){ctx.save();ctx.translate(x,y);ctx.fillStyle='#ba9a70';ctx.beginPath();ctx.ellipse(0,0,s*.34,s*.18,0,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(s*.29,-s*.13,s*.13,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#e5d7ad';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(s*.28,-s*.24);ctx.lineTo(s*.20,-s*.46);ctx.lineTo(s*.12,-s*.52);ctx.moveTo(s*.20,-s*.46);ctx.lineTo(s*.27,-s*.56);ctx.moveTo(s*.35,-s*.23);ctx.lineTo(s*.40,-s*.43);ctx.lineTo(s*.49,-s*.49);ctx.stroke();ctx.strokeStyle='#8d7255';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-s*.17,s*.12);ctx.lineTo(-s*.2,s*.35);ctx.moveTo(s*.15,s*.12);ctx.lineTo(s*.18,s*.35);ctx.stroke();ctx.restore();}
+function drawFish(x,y,s,idx=0){ctx.save();ctx.translate(x+idx*s*.32,y+Math.sin(idx*1.9)*s*.18);ctx.fillStyle='#8dc9ca';ctx.beginPath();ctx.ellipse(0,0,s*.34,s*.17,0,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.moveTo(-s*.28,0);ctx.lineTo(-s*.52,-s*.18);ctx.lineTo(-s*.52,s*.18);ctx.closePath();ctx.fill();ctx.fillStyle='#193d37';ctx.beginPath();ctx.arc(s*.19,-s*.04,s*.025,0,Math.PI*2);ctx.fill();ctx.restore();}
+function drawHive(x,y,s){ctx.save();ctx.translate(x,y);ctx.fillStyle='#d4b46e';ctx.strokeStyle='#6c5939';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-s*.25,s*.18);ctx.quadraticCurveTo(-s*.32,-s*.2,0,-s*.45);ctx.quadraticCurveTo(s*.32,-s*.2,s*.25,s*.18);ctx.closePath();ctx.fill();ctx.stroke();ctx.strokeStyle='#8a7047';ctx.beginPath();ctx.moveTo(-s*.20,-s*.03);ctx.quadraticCurveTo(0,s*.04,s*.20,-s*.03);ctx.stroke();for(let i=0;i<3;i++){ctx.fillStyle='#f1d47d';ctx.beginPath();ctx.arc((i-1)*s*.33,-s*.3+Math.sin(i)*s*.1,s*.055,0,Math.PI*2);ctx.fill();}ctx.restore();}
+function drawButterfly(x,y,s,t=0){ctx.save();ctx.translate(x,y);const flap=Math.sin(t*.003)*.25;ctx.fillStyle='#d7a5c4';ctx.beginPath();ctx.ellipse(-s*.17,0,s*.19,s*.28,-.4+flap,0,Math.PI*2);ctx.ellipse(s*.17,0,s*.19,s*.28,.4-flap,0,Math.PI*2);ctx.fill();ctx.fillStyle='#e8c982';ctx.beginPath();ctx.ellipse(-s*.15,s*.23,s*.12,s*.16,.4,0,Math.PI*2);ctx.ellipse(s*.15,s*.23,s*.12,s*.16,-.4,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#4e5344';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,-s*.15);ctx.lineTo(0,s*.2);ctx.moveTo(0,-s*.1);ctx.quadraticCurveTo(-s*.12,-s*.32,-s*.2,-s*.28);ctx.moveTo(0,-s*.1);ctx.quadraticCurveTo(s*.12,-s*.32,s*.2,-s*.28);ctx.stroke();ctx.restore();}
+function drawSpecies(t){
+  for(const home of DATA.species){const x=home.x,y=home.y,s=20+Math.min(22,home.count*.55),type=DATA.mapping.person[home.name].kind;
+    // Territory ring: population frequency controls the visual patch size, not a score.
+    ctx.save();ctx.fillStyle='#d5e6b5';ctx.globalAlpha=.035+Math.min(.10,home.count/DATA.points.length*.6);ctx.beginPath();ctx.ellipse(x,y+8,s*2.0,s*.9,0,0,Math.PI*2);ctx.fill();ctx.restore();
+    if(type==='oak')drawOak(x,y,s*1.2);
+    if(type==='wolves'){drawWolf(x-s*.28,y,s*.78,-s*.15);drawWolf(x+s*.25,y+2,s*.72,s*.12);}
+    if(type==='deer'){drawDeer(x,y,s);}
+    if(type==='fish'){for(let i=0;i<3;i++)drawFish(x-s*.3,y-s*.12,s*.65,i);}
+    if(type==='hive')drawHive(x,y,s);
+    if(type==='butterfly')drawButterfly(x,y,s,t);
+    ctx.fillStyle='#e7eee1';ctx.font='11px system-ui';ctx.textAlign='center';ctx.fillText(home.name,x,y+s*.65+14);
+    ctx.fillStyle='#a9baa7';ctx.font='10px system-ui';ctx.fillText(home.count+' responses',x,y+s*.65+27);
+  }
+}
+function drawValuePatches(t){
+  for(const patch of DATA.value_patches){const x=patch.x,y=patch.y,idx=valueNames.indexOf(patch.name),s=19+Math.min(15,patch.count*.35);ctx.save();ctx.globalAlpha=.88;
+    if(patch.name==='Belonging'){drawRoots(x,y+5,s*1.4,valueColors[idx],.48);}
+    if(patch.name==='Respect'){drawOak(x,y+10,s*1.0,false);}
+    if(patch.name==='Trust'){drawMushrooms(x,y+3,s);}
+    if(patch.name==='Honesty'){const grad=ctx.createRadialGradient(x,y,2,x,y,s*1.65);grad.addColorStop(0,'#a8e7e7aa');grad.addColorStop(1,'#5ab8cd00');ctx.fillStyle=grad;ctx.beginPath();ctx.ellipse(x,y,s*1.65,s*.62,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#8bd8e4';ctx.globalAlpha=.65;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y,s*1.2,s*.42,0,0,Math.PI*2);ctx.stroke();}
+    if(patch.name==='Freedom'){ctx.strokeStyle='#e8da9b';ctx.lineWidth=2;ctx.globalAlpha=.48;for(let i=0;i<4;i++){ctx.beginPath();ctx.arc(x,y,i*s*.28+5,-.8,1.2);ctx.stroke();}}
+    if(patch.name==='Care'){for(let i=0;i<5;i++)drawFlower(x+(i-2)*s*.28,y+Math.sin(i*1.9)*s*.12,s*.55,valueColors[idx]);}
+    ctx.restore();
+    ctx.fillStyle=valueColors[idx];ctx.globalAlpha=.92;ctx.font='10px system-ui';ctx.textAlign='center';ctx.fillText(patch.name,x,y+s*1.2+17);ctx.globalAlpha=1;
+  }
+}
+function drawConsequencePatches(){
+  for(const patch of DATA.consequence_patches){const x=patch.x,y=patch.y,s=12+Math.min(9,patch.count*.18);ctx.save();ctx.globalAlpha=.32;
+    if(patch.name==='Connection'){drawRoots(x,y,s*2.1,'#a8d2ad',.75);}
+    if(patch.name==='Identity'){ctx.strokeStyle='#d2b5e9';ctx.lineWidth=2;for(let i=1;i<=3;i++){ctx.beginPath();ctx.arc(x,y,s*i*.28,0,Math.PI*2);ctx.stroke();}}
+    if(patch.name==='Reputation'){const g=ctx.createRadialGradient(x,y,2,x,y,s*2);g.addColorStop(0,'#f3e7ad99');g.addColorStop(1,'#f3e7ad00');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,s*2,0,Math.PI*2);ctx.fill();}
+    if(patch.name==='Security'){ctx.strokeStyle='#c4c7a6';ctx.lineWidth=4;ctx.beginPath();ctx.arc(x,y,s,0,Math.PI*2);ctx.stroke();}
+    if(patch.name==='Opportunity'){for(let i=-1;i<=1;i++){ctx.strokeStyle='#9aca83';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x+i*s*.45,y);ctx.lineTo(x+i*s*.45,y-s);ctx.stroke();drawFlower(x+i*s*.45,y-s,s*.35,'#b5d98e');}}
+    if(patch.name==='Well-being'){drawOak(x,y+5,s*.70,false);}
+    ctx.restore();
+  }
+}
+function drawGraph(t){
+  if($('showPath').checked){
+    // Draw the sequential string / vine as one connected path, segment by segment.
+    for(let i=0;i<DATA.segments.length;i++){const s=DATA.segments[i],a=s.from,b=s.to;
+      const dominant=s.dominant_axis;const color=dominant==='X'?'#e3c48a':dominant==='Y'?'#a8d7b2':dominant==='Z'?'#94cbd6':'#c8d4a1';
+      ctx.save();ctx.strokeStyle=color;ctx.lineWidth=1.1+Math.min(3,s.length_normalized*3.5);ctx.globalAlpha=.20+Math.min(.42,s.length_normalized*.42);ctx.shadowColor=color;ctx.shadowBlur=5;
+      ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();ctx.restore();
+      if(s.length_normalized>=.60){const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;ctx.save();ctx.globalAlpha=.28;ctx.strokeStyle='#e6c879';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(mx,my,9+12*s.length_normalized,0,Math.PI*2);ctx.stroke();ctx.restore();}
+    }
+  }
+  // Point markers, colored by the selected Value category.
+  for(const p of DATA.points){const idx=valueNames.indexOf(p.value),color=valueColors[idx];ctx.save();ctx.fillStyle=color;ctx.globalAlpha=.42;ctx.beginPath();ctx.arc(p.screen.x,p.screen.y,3.1,0,Math.PI*2);ctx.fill();ctx.globalAlpha=.8;ctx.strokeStyle='#e7f0dd';ctx.lineWidth=.7;ctx.beginPath();ctx.arc(p.screen.x,p.screen.y,4.3,0,Math.PI*2);ctx.stroke();ctx.restore();
+    if($('showLabels').checked && (p.index===1||p.index===DATA.points.length||p.index%10===0)){ctx.fillStyle='#f4f1d7';ctx.font='10px system-ui';ctx.textAlign='left';ctx.fillText(String(p.index),p.screen.x+6,p.screen.y-6);}
+  }
+  // Sharp turns become branching twigs at the corresponding sequence node.
+  for(const turn of DATA.turns){const p=turn.position;ctx.save();ctx.strokeStyle='#d7c58a';ctx.lineWidth=2;ctx.globalAlpha=.32;for(const sign of [-1,1]){ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.quadraticCurveTo(p.x+sign*9,p.y-15,p.x+sign*18,p.y-25);ctx.stroke();}ctx.restore();}
+}
+function drawAmbientPlants(t){
+  for(let i=0;i<70;i++){const f=backdrop[i*3%backdrop.length],scale=(.45+state.plants*.7)*(1+Math.sin(t*.001+i)*.035);ctx.save();ctx.translate(f.x,f.y);ctx.globalAlpha=.18+state.plants*.18;ctx.strokeStyle='#9abd83';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(0,5);ctx.quadraticCurveTo(-3,-5,-2,-11*scale);ctx.moveTo(0,2);ctx.quadraticCurveTo(4,-5,5,-8*scale);ctx.stroke();ctx.fillStyle='#91b77b';ctx.beginPath();ctx.ellipse(-3,-8*scale,3,6*scale,-.4,0,Math.PI*2);ctx.ellipse(5,-6*scale,3,5*scale,.4,0,Math.PI*2);ctx.fill();ctx.restore();}
+}
+function draw(t=0){ctx.clearRect(0,0,W,H);drawBackground(t);drawAmbientPlants(t);drawValuePatches(t);drawConsequencePatches();drawGraph(t);drawSpecies(t);
+  // Floating pollen / spores animate more visibly as the flowering parameter rises.
+  for(const f of floaters){const x=(f.x+Math.sin(t*.0007+f.phase)*12+W)%W,y=(f.y+Math.cos(t*.0005+f.phase)*8+H)%H;ctx.fillStyle='#e6dba8';ctx.globalAlpha=.12+state.flowers*.26;ctx.beginPath();ctx.arc(x,y,f.size*(.55+state.flowers*.45),0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;
+}
+$('play').addEventListener('click',()=>{state.playing=!state.playing;$('play').textContent=state.playing?'Ⅱ Pause ecosystem':'▶ Start ecosystem';if(state.playing){let last=performance.now();const loop=now=>{if(!state.playing)return;if(now-last>1200){stepSeason(false);last=now;}draw(now);requestAnimationFrame(loop);};requestAnimationFrame(loop);}else draw();});
+$('step').addEventListener('click',()=>stepSeason());$('reset').addEventListener('click',()=>{state.playing=false;$('play').textContent='▶ Start ecosystem';resetSimulation();});
+$('showPath').addEventListener('change',()=>draw());$('showLabels').addEventListener('change',()=>draw());
+const tooltip=$('tooltip');canvas.addEventListener('mousemove',ev=>{const rect=canvas.getBoundingClientRect(),x=(ev.clientX-rect.left)*W/rect.width,y=(ev.clientY-rect.top)*H/rect.height;let best=null,bd=16;for(const p of DATA.points){const d=Math.hypot(p.screen.x-x,p.screen.y-y);if(d<bd){bd=d;best=p;}}if(best){tooltip.style.display='block';tooltip.style.left=(ev.clientX+14)+'px';tooltip.style.top=(ev.clientY+14)+'px';tooltip.innerHTML=`<b>Point ${best.index}</b><div class="small">(${best.xyz.join(', ')})</div><div>Person: ${best.person}</div><div>Value: ${best.value}</div><div>Consequence: ${best.consequence}</div>`;}else tooltip.style.display='none';});canvas.addEventListener('mouseleave',()=>tooltip.style.display='none');
+updateStats();resetSimulation();
+</script>
+</body>
+</html>
